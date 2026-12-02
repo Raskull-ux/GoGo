@@ -1,0 +1,13 @@
+{
+  "name": "GoGo",
+  "short_name": "GoGo",
+  "description": "Your life, babysat. Money piles and a daily plan.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#020d06",
+  "theme_color": "#020d06",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
