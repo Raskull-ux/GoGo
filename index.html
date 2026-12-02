@@ -257,29 +257,26 @@ function buddySVG(size, mood){
   const L = 'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
   const head = `
     <circle cx="30" cy="20" r="10" fill="var(--bg)" ${L}/>
-    <path d="M20.5 17 Q30 5 39.5 17 Z" fill="var(--bg)" ${L}/>
-    <path fill="none" d="M37 16.5 L47 18" ${L}/>
+    <path fill="none" d="M20.6 18 Q21 9 30 9.5 Q38.5 9 39.4 18 Q36 13.5 30 14 Q24 13.5 20.6 18 Z" ${L}/>
     <circle cx="26.5" cy="21" r="1.2" fill="currentColor"/><circle cx="33.5" cy="21" r="1.2" fill="currentColor"/>
-    ${mood==='chill' ? `<path fill="none" d="M26.5 26 L33.5 26" ${L}/>` : `<path d="M25.5 25 Q30 29.5 34.5 25" fill="none" ${L}/>`}`;
+    ${mood==='chill' ? `<path fill="none" d="M26.5 26 Q30 27.5 33.5 26" ${L}/>` : `<path fill="none" d="M25.5 25 Q30 29.5 34.5 25" ${L}/>`}`;
   const body = `
-    <path d="M19 62 L19 40 Q19 32 30 32 Q41 32 41 40 L41 62 Z" fill="var(--bg)" ${L}/>
-    <path d="M24 33 Q30 39 36 33" fill="none" ${L}/>
-    <path d="M26 37 L30 43 L34 37" fill="none" stroke="var(--amber)" stroke-width="1.6" stroke-linecap="round"/>
-    <circle cx="30" cy="45" r="1.8" fill="none" stroke="var(--amber)" stroke-width="1.6"/>
-    <path fill="none" d="M23 54 L37 54" ${L}/>`;
+    <path d="M19 60 L19 40 Q19 32 30 32 Q41 32 41 40 L41 60 Z" fill="var(--bg)" ${L}/>
+    <path fill="none" d="M26 32.5 L30 37 L34 32.5" ${L}/>`;
   const legs = `
-    <path fill="none" d="M23 62 L22 82" ${L}/><path fill="none" d="M37 62 L38 82" ${L}/>
-    <path fill="none" d="M22 82 L16 83" ${L}/><path fill="none" d="M38 82 L44 83" ${L}/>`;
+    <path fill="none" d="M23 60 L22.5 82" ${L}/><path fill="none" d="M37 60 L37.5 82" ${L}/>
+    <path fill="none" d="M22.5 82 L17 83" ${L}/><path fill="none" d="M37.5 82 L43 83" ${L}/>`;
   let arms;
   if(mood==='hype') arms = `
-    <path fill="none" d="M41 40 L50 28 L52 18" ${L}/><circle cx="52.5" cy="15.5" r="3" fill="var(--bg)" ${L}/>
-    <path fill="none" d="M19 40 L11 50 L13 58" ${L}/>`;
+    <path fill="none" d="M41 39 L49 28 L51 19" ${L}/><path fill="none" d="M19 39 L11 28 L9 19" ${L}/>
+    <path fill="none" d="M5 12 L7 15 M55 12 L53 15 M30 2 L30 5" stroke="var(--amber)" stroke-width="1.6" stroke-linecap="round"/>`;
   else if(mood==='rolling') arms = `
-    <path fill="none" d="M41 40 L48 52" ${L}/><rect x="44" y="52" width="12" height="11" rx="1.5" fill="var(--bg)" ${L}/>
-    <path d="M47 52 L47 49 L53 49 L53 52" fill="none" ${L}/>
-    <path fill="none" d="M19 40 L13 54" ${L}/>`;
+    <path fill="none" d="M41 40 L48 50" ${L}/><circle cx="51" cy="53" r="5.5" fill="var(--bg)" stroke="var(--amber)" stroke-width="1.8"/>
+    <path fill="none" d="M52.6 50.6 Q51 49.6 49.6 50.8 Q48.8 52.4 51 53 Q53.2 53.6 52.4 55.2 Q51 56.4 49.4 55.4 M51 48.5 L51 57.5" stroke="var(--amber)" stroke-width="1.2" stroke-linecap="round"/>
+    <path fill="none" d="M19 40 L14 54" ${L}/>`;
   else arms = `
-    <path fill="none" d="M19 41 L22 53 L28 54" ${L}/><path fill="none" d="M41 41 L38 53 L32 54" ${L}/>`;
+    <path fill="none" d="M19 40 L14 54" ${L}/><path fill="none" d="M41 39 L48 31 L51 24" ${L}/>
+    <path fill="none" d="M53 21 Q55 23 54 26" ${L}/>`;
   return `<svg class="buddy ${mood}" viewBox="0 0 60 88" width="${size}" height="${size*88/60}">${legs}${body}${arms}${head}</svg>`;
 }
 function buddyCard(earned, target, streakN){
