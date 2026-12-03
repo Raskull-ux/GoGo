@@ -8,6 +8,12 @@
 <meta name="apple-mobile-web-app-title" content="GoGo">
 <meta name="theme-color" content="#020d06">
 <meta name="description" content="GoGo: your life, babysat. Free money-piles and daily plan app.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GoGo: your life, babysat">
+<meta property="og:description" content="Free app. Splits every dollar you make into piles each night and keeps your day on a plan. No account. Stays on your phone.">
+<meta property="og:image" content="https://raskull-ux.github.io/gogo/icon-512.png">
+<meta property="og:url" content="https://raskull-ux.github.io/gogo/">
+<meta name="twitter:card" content="summary">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -194,11 +200,11 @@ const DEFAULTS = {
   piles:[{id:'p1',name:'Rent',daily:30},{id:'p2',name:'Gas',daily:15},{id:'p3',name:'Bills',daily:15},{id:'p4',name:'Food',daily:10},{id:'yours',name:'Yours',daily:5}],
   bonusFirst:50, debt:{name:'',owed:0}, goals:[], goalLog:[],
   dayTargets:[100,100,100,100,100,100,0], tags:null,
-  plan:{}, checks:{}, income:[], out:[], off:[], startDate:null
+  plan:{}, checks:{}, income:[], out:[], off:[], startDate:null, lastBackup:null
 };
 let S = load();
 if(S.v < 2){ S.v = 2; S.picked = S.setupDone; S.goals = S.goals||[]; S.goalLog = S.goalLog||[]; save(); }
-let tab = S.setupDone ? 'today' : 'setup', src = null, planDow = new Date().getDay(), editPlan = false;
+let tab = S.setupDone ? 'today' : 'setup', src = null, planDow = 0, editPlan = false;
 function load(){ try{ const r = localStorage.getItem(KEY); if(r) return Object.assign(structuredClone(DEFAULTS), JSON.parse(r)); }catch(e){} return structuredClone(DEFAULTS); }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ alert('Could not save on this phone.'); } }
 
@@ -236,7 +242,7 @@ en:{
   streak:'STREAK', goalSB:'GOAL', owedSB:'OWED', off:'OFF',
   boot:['MEMORY CHECK ......... OK','LOADING PILES ........ OK','LOADING PLAN ......... OK','> READY'],
   credit:'GoGo · your life, babysat · made by @tazmaniantrader', save:'Save', cancel:'Cancel', delete:'Delete', editT:'edit', saved:'Saved',
-  setAside:'Set aside {0} · Spent {1}', left:'left {0}', over:'over {0}', overHint:' · spent {0} more than you set aside', whereWent:'Where money went this week', notag:'(no tag)', tagsT:'Spending tags', tagsHint:'Separate with commas. A tag with the same name as a pile comes out of that pile; anything else comes out of your last pile.', spentToday:'Spent today {0}', outToday:'Out today', saHint:"Set aside = what your logged earnings put in that pile this week.", days7:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
+  setAside:'Set aside {0} · Spent {1}', left:'left {0}', over:'over {0}', overHint:' · spent {0} more than you set aside', whereWent:'Where money went this week', notag:'(no tag)', tagsT:'Spending tags', tagsHint:'Separate with commas. A tag with the same name as a pile comes out of that pile; anything else comes out of your last pile.', spentToday:'Spent today {0}', outToday:'Out today', saHint:"Set aside = what your logged earnings put in that pile this week.", inpile:'In pile {0}', paidoff:'PAID OFF', badDate:'Pick a real date (not in the future, within the last year).', delPileQ:'Delete this pile? Money you spent from it moves to your last pile.', delGoalQ:'Delete this goal and its saved amount?', bkNudge:'Save a backup so you never lose your numbers.', bkGo:'Backup', shareT:'Share GoGo', shareBtn:'Send GoGo to a friend', shareTxt:'GoGo: free app that splits your money into piles every night and keeps your day on a plan. No account, stays on your phone.', linkcopied:'Link copied', installT:'Put it on your home screen', installTxt:'iPhone: open in Safari, tap Share, then Add to Home Screen. Android: Chrome menu, then Install app or Add to Home screen.', days7:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 },
 es:{
   today:'Hoy', plan:'Plan', week:'Semana', log:'Registro', setup:'Ajustes',
@@ -270,7 +276,7 @@ es:{
   streak:'RACHA', goalSB:'META', owedSB:'DEBES', off:'LIBRE',
   boot:['MEMORIA .............. OK','CARGANDO MONTONES .... OK','CARGANDO PLAN ........ OK','> LISTO'],
   credit:'GoGo · tu vida, organizada · hecho por @tazmaniantrader', save:'Guardar', cancel:'Cancelar', delete:'Borrar', editT:'editar', saved:'Guardado',
-  setAside:'Apartado {0} · Gastado {1}', left:'quedan {0}', over:'pasado {0}', overHint:' · gastaste {0} más de lo apartado', whereWent:'A dónde fue el dinero esta semana', notag:'(sin etiqueta)', tagsT:'Etiquetas de gastos', tagsHint:'Separa con comas. Una etiqueta con el mismo nombre que un montón sale de ese montón; lo demás sale de tu último montón.', spentToday:'Gastado hoy {0}', outToday:'Salió hoy', saHint:'Apartado = lo que tus ganancias registradas pusieron en ese montón esta semana.', days7:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
+  setAside:'Apartado {0} · Gastado {1}', left:'quedan {0}', over:'pasado {0}', overHint:' · gastaste {0} más de lo apartado', whereWent:'A dónde fue el dinero esta semana', notag:'(sin etiqueta)', tagsT:'Etiquetas de gastos', tagsHint:'Separa con comas. Una etiqueta con el mismo nombre que un montón sale de ese montón; lo demás sale de tu último montón.', spentToday:'Gastado hoy {0}', outToday:'Salió hoy', saHint:'Apartado = lo que tus ganancias registradas pusieron en ese montón esta semana.', inpile:'En el montón {0}', paidoff:'PAGADO', badDate:'Pon una fecha real (no futura, del último año).', delPileQ:'¿Borrar este montón? Lo que gastaste de él pasa a tu último montón.', delGoalQ:'¿Borrar esta meta y lo que llevas ahorrado?', bkNudge:'Guarda una copia para no perder tus números.', bkGo:'Copia', shareT:'Comparte GoGo', shareBtn:'Mándale GoGo a un amigo', shareTxt:'GoGo: app gratis que reparte tu dinero en montones cada noche y organiza tu día. Sin cuenta, todo queda en tu teléfono.', linkcopied:'Enlace copiado', installT:'Ponla en tu pantalla de inicio', installTxt:'iPhone: ábrela en Safari, toca Compartir y luego Añadir a pantalla de inicio. Android: menú de Chrome y luego Instalar app o Añadir a pantalla de inicio.', days7:['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']
 }};
 function t(k,...a){ let s = (T[S.lang]||T.en)[k] ?? T.en[k] ?? k; a.forEach((v,i)=> s = String(s).replace('{'+i+'}', v)); return s; }
 const DAYS = () => t('days7');
@@ -314,7 +320,7 @@ function applyTpl(key){
 const pad = n => String(n).padStart(2,'0');
 const keyOf = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parseKey = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y,m-1,d); };
-const todayKey = () => keyOf(new Date());
+const todayKey = () => { const d = new Date(); if(d.getHours() < 4) d.setDate(d.getDate()-1); return keyOf(d); };
 const addDays = (k,n) => { const d = parseKey(k); d.setDate(d.getDate()+n); return keyOf(d); };
 const weekStart = k => { const d = parseKey(k); d.setDate(d.getDate()-d.getDay()); return keyOf(d); };
 const r2 = x => Math.round(x*100)/100;
@@ -323,17 +329,22 @@ const nice = k => parseKey(k).toLocaleDateString(S.lang==='es'?'es-US':'en-US',{
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),1600); }
-const logDay = () => { const d = new Date(); if(d.getHours() < 4) d.setDate(d.getDate()-1); return keyOf(d); };
+const logDay = todayKey;
+const dateOK = k => /^\d{4}-\d{2}-\d{2}$/.test(k) && k <= todayKey() && k >= addDays(todayKey(),-366);
+const daysBetween = (a,b) => Math.round((parseKey(b)-parseKey(a))/86400000);
 const tagList = () => S.tags || [...S.piles.map(p=>p.name), S.lang==='es'?'Otro':'Other'];
 function tagPile(tag){ const p = S.piles.find(x=>x.name.toLowerCase()===String(tag||'').toLowerCase()); return p ? p.id : lastPile().id; }
 let outTag = null, editing = null;
-function pickTag(tag){ outTag = tag; const sel=document.getElementById('outPile'); if(sel) sel.value = tagPile(tag);
+function pickSrc(i){ src = S.sources[i]; document.querySelectorAll('.schip').forEach(el=>el.classList.toggle('on', +el.dataset.i===i)); }
+function pickTagI(i){ const tg=tagList()[i]; pickTag(outTag===tg?null:tg); }
+function pickTag(tag){ outTag = tag; const sel=document.getElementById('outPile'); if(sel && tag) sel.value = tagPile(tag);
   document.querySelectorAll('.otag').forEach(el=>el.classList.toggle('on', el.dataset.t===tag)); }
 function saveEdit(){
   const {kind,id} = editing; const e = S[kind].find(x=>x.id===id); if(!e) return;
   const amt = parseFloat(document.getElementById('edAmt').value); if(!(amt>0)) return toast(t('enter'));
   if(kind==='out' && e.debt) S.debt.owed = r2(S.debt.owed + e.amount);
-  e.amount = r2(amt); e.date = document.getElementById('edDate').value || e.date;
+  const nd = document.getElementById('edDate').value || e.date; if(!dateOK(nd)) return toast(t('badDate'));
+  e.amount = r2(amt); e.date = nd;
   if(kind==='out'){ e.pile=document.getElementById('edPile').value; e.tag=document.getElementById('edTag').value; e.note=document.getElementById('edNote').value.trim(); if(e.debt) S.debt.owed = r2(S.debt.owed - e.amount); }
   else e.source = document.getElementById('edSrc').value;
   editing = null; save(); toast(t('saved')); render();
@@ -375,14 +386,17 @@ function onHand(calc,pile){ let x=0; Object.values(calc.byDay).forEach(d=>x+=d.a
 function bump(n){ const el=document.getElementById('inAmt'); el.value = r2((parseFloat(el.value)||0)+n); }
 function addIncome(){
   const amt=parseFloat(document.getElementById('inAmt').value); if(!(amt>0)) return toast(t('enter'));
-  S.income.push({id:uid(),date:document.getElementById('inDate').value||logDay(),amount:r2(amt),source:src||S.sources[0]||'Other'});
+  const dt=document.getElementById('inDate').value||logDay(); if(!dateOK(dt)) return toast(t('badDate'));
+  S.income.push({id:uid(),date:dt,amount:r2(amt),source:src||S.sources[0]||'Other'});
   document.getElementById('inAmt').value=''; save(); toast(t('logged','+'+$(amt))); render();
 }
 function addOut(){
   const amt=parseFloat(document.getElementById('outAmt').value); if(!(amt>0)) return toast(t('enter'));
   const box=document.getElementById('outDebt'); const isDebt=box&&box.checked;
-  S.out.push({id:uid(),date:document.getElementById('outDate').value||logDay(),amount:r2(amt),pile:document.getElementById('outPile').value,note:document.getElementById('outNote').value.trim(),debt:isDebt,tag:outTag||''}); outTag=null;
+  const dt=document.getElementById('outDate').value||logDay(); if(!dateOK(dt)) return toast(t('badDate'));
+  S.out.push({id:uid(),date:dt,amount:r2(amt),pile:document.getElementById('outPile').value,note:document.getElementById('outNote').value.trim(),debt:isDebt,tag:outTag||''}); outTag=null;
   if(isDebt) S.debt.owed=r2(S.debt.owed-amt);
+  document.getElementById('outAmt').value=''; document.getElementById('outNote').value=''; document.getElementById('outPile').selectedIndex=0;
   save(); toast(t('logged',$(amt))); render();
 }
 function putGoal(id){
@@ -390,6 +404,13 @@ function putGoal(id){
   const g=S.goals.find(x=>x.id===id); g.saved=r2(g.saved+amt); S.goalLog.push({id:uid(),goal:id,date:todayKey(),amount:r2(amt)});
   save(); toast(t('logged',$(amt))); render();
 }
+function delPile(i){ if(S.piles.length<=1) return; if(!confirm(t('delPileQ'))) return; const id=S.piles[i].id; S.piles.splice(i,1); const to=lastPile().id; S.out.forEach(e=>{ if(e.pile===id) e.pile=to; }); save(); render(); }
+function delGoal(i){ if(!confirm(t('delGoalQ'))) return; S.goals.splice(i,1); save(); render(); }
+function updSum(){ const el=document.getElementById('sumHint'); if(!el) return; const sum=S.piles.reduce((a,p)=>a+(+p.daily||0),0); el.innerHTML=t('pilesHint',$(sum),$(sum*7)); }
+function shareApp(){ const url=location.origin+location.pathname; const data={title:'GoGo',text:t('shareTxt'),url};
+  if(navigator.share){ navigator.share(data).catch(()=>{}); return; }
+  try{ navigator.clipboard.writeText(t('shareTxt')+' '+url).then(()=>toast(t('linkcopied')),()=>prompt('',url)); }catch(e){ prompt('',url); } }
+document.addEventListener('keydown',e=>{ if(e.key!=='Enter') return; const id=e.target&&e.target.id; if(id==='inAmt') addIncome(); else if(id==='outAmt'||id==='outNote') addOut(); });
 function delEntry(kind,id){ if(!confirm(t('del'))) return; const i=S[kind].findIndex(e=>e.id===id); if(i<0) return; const e=S[kind][i]; if(kind==='out'&&e.debt) S.debt.owed=r2(S.debt.owed+e.amount); S[kind].splice(i,1); save(); render(); }
 function dayOff(){ const k=todayKey(); if(!S.off.includes(k)) S.off.push(k); save(); toast(t('keep')); render(); }
 function setLang(l){ S.lang=l; save(); render(); }
@@ -402,7 +423,7 @@ function planEdit(dow,i,f,v){ const p=planOf(dow).map(b=>b.slice()); p[i][f]=v; 
 function planAdd(dow){ const p=planOf(dow).map(b=>b.slice()); p.push(['12:00','—']); S.plan[dow]=p; save(); render(); }
 function planDel(dow,i){ const p=planOf(dow).map(b=>b.slice()); p.splice(i,1); S.plan[dow]=p; save(); render(); }
 function planCopy(dow){ if(!confirm(t('copyq',DAYS()[dow]))) return; for(let d=0;d<7;d++) S.plan[d]=planOf(dow).map(b=>b.slice()); save(); toast(t('copied')); render(); }
-function minutesList(list){ const out=[]; let prev=-1; list.forEach(b=>{ const [h,m]=String(b[0]).split(':').map(Number); let v=((h||0)%12)*60+(m||0); while(v<=prev) v+=720; out.push(v); prev=v; }); return out; }
+function minutesList(list){ const out=[]; let prev=-1; list.forEach(b=>{ const [h,m]=String(b[0]).replace(/[^0-9:]/g,'').split(':').map(Number); let v=((h||0)%12)*60+(m||0); while(v<=prev) v+=720; out.push(v); prev=v; }); return out; }
 
 function buddySVG(size, mood){
   const L = 'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"';
@@ -441,7 +462,7 @@ function buddyCard(earned, target, n){
 }
 
 /* ---------- boot ---------- */
-const BUILD_ID = 'BUILD 3 · DEC 2';
+const BUILD_ID = 'BUILD 4 · DEC 3';
 function boot(){
   try{ if(sessionStorage.getItem('booted')) return; sessionStorage.setItem('booted','1'); }catch(e){}
   const lines = ['GOGO OS  '+BUILD_ID, ...t('boot').map(x=>x.replace('OK','<span class=ok>OK</span>'))];
@@ -462,13 +483,14 @@ function goalsCard(){
     <div class="hint">${t('goalHint')}</div></div>`;
 }
 function viewToday(calc){
-  const k=todayKey(), dow=new Date().getDay(), target=S.dayTargets[dow];
+  const k=todayKey(), dow=parseKey(k).getDay(), target=S.dayTargets[dow];
   const day=calc.byDay[k]||{earned:0,alloc:{},bonus:0};
   const pct=target?Math.min(100,day.earned/target*100):(day.earned>0?100:0);
   const inToday=S.income.filter(e=>e.date===k), s0=src||S.sources[0], st=streak();
   return `
   <div class="top"><h1>GoGo</h1><span class="sub">${nice(k)} · 🔥 ${st}</span></div>
-  <div class="statusbar"><span>${t('streak')} <b>${st}</b></span><span>${t('goalSB')} <b>${target?Math.round(day.earned/target*100)+'%':t('off')}</b></span>${S.debt.name?`<span>${t('owedSB')} <b>${$(S.debt.owed).replace('.00','')}</b></span>`:''}<span>${new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div>
+  <div class="statusbar"><span>${t('streak')} <b>${st}</b></span><span>${t('goalSB')} <b>${target?Math.round(day.earned/target*100)+'%':t('off')}</b></span>${S.debt.name?`<span>${t('owedSB')} <b>${S.debt.owed>0?$(S.debt.owed).replace('.00',''):'$0'}</b></span>`:''}<span>${new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div>
+  ${(S.income.length+S.out.length>=10 && (!S.lastBackup || daysBetween(S.lastBackup,k)>=14))?`<div class="banner b-amber"><span>${t('bkNudge')}</span><button class="btn small ghost" onclick="tab='setup';render();scrollTo(0,0)">${t('bkGo')}</button></div>`:''}
   ${buddyCard(day.earned,target,st)}
   <div class="card"><h2>${S.name?esc(t('sday',S.name)):t('today')}</h2>
     <div class="row"><span class="big">${$(day.earned)}</span><span class="muted">${target?t('goal')+' '+$(target):(payMode()?t('paymode'):t('dayoff'))}</span></div>
@@ -476,18 +498,18 @@ function viewToday(calc){
   <div class="card"><h2>${t('moneyin')}</h2>
     <input id="inAmt" type="number" inputmode="decimal" step="0.01" placeholder="${t('amount')}">
     <div class="quick">${[5,10,20,50,100].map(n=>`<button class="qbtn" onclick="bump(${n})">+${n}</button>`).join('')}<button class="qbtn" onclick="document.getElementById('inAmt').value=''">${t('clear')}</button></div>
-    <div class="chips">${S.sources.map(x=>`<span class="chip ${x===s0?'on':''}" onclick='src=${JSON.stringify(x)};render()'>${esc(x)}</span>`).join('')}</div>
+    <div class="chips">${S.sources.map((x,i)=>`<span class="chip schip ${x===s0?'on':''}" data-i="${i}" onclick="pickSrc(${i})">${esc(x)}</span>`).join('')}</div>
     <div class="grid2"><input id="inDate" type="date" value="${logDay()}"><button class="btn" onclick="addIncome()">${t('add')}</button></div>
     ${inToday.length?`<div class="hint">${t('todayList')}: ${inToday.map(e=>esc(e.source)+' '+$(e.amount)).join(' · ')}</div>`:''}</div>
   <div class="card"><h2>${t('split')}</h2>
-    ${S.piles.map(p=>{ const sh=calc.short[p.id], sp=spentFrom(p.id,k,k); const m=[sh>0.005?t('filling',$(sh)):'', sp>0.005?`<span class="amber">${t('spentToday',$(sp))}</span>`:''].filter(Boolean).join('<br>'); return `<div class="pile"><span class="name">${esc(p.name)}</span><span class="amt">${$(day.alloc[p.id]||0)}</span>${m?`<span class="meta">${m}</span>`:''}</div>`; }).join('')}
+    ${S.piles.map(p=>{ const sh=calc.short[p.id], sp=spentFrom(p.id,k,k); const m=[`<span class="muted">${t('inpile',$(onHand(calc,p.id)))}</span>`, sh>0.005?t('filling',$(sh)):'', sp>0.005?`<span class="amber">${t('spentToday',$(sp))}</span>`:''].filter(Boolean).join('<br>'); return `<div class="pile"><span class="name">${esc(p.name)}</span><span class="amt">${$(day.alloc[p.id]||0)}</span>${m?`<span class="meta">${m}</span>`:''}</div>`; }).join('')}
     ${day.bonus>0.005?`<div class="hint">${t('extra',$(day.bonus),S.bonusFirst,esc(firstPile().name),esc(lastPile().name))}</div>`:''}</div>
   ${goalsCard()}
-  ${S.debt.name?`<div class="card"><h2>${esc(t('owe',S.debt.name))}</h2><div class="row"><span class="big amber">${$(S.debt.owed)}</span></div><div class="hint">${t('oweHint')}</div></div>`:''}
+  ${S.debt.name?`<div class="card"><h2>${esc(t('owe',S.debt.name))}</h2><div class="row"><span class="big ${S.debt.owed>0?'amber':'green'}">${S.debt.owed>0?$(S.debt.owed):t('paidoff')}</span></div><div class="hint">${t('oweHint')}</div></div>`:''}
   <div class="card"><h2>${t('moneyout')}</h2>
-    <div class="chips">${tagList().map(tg=>`<span class="chip otag" data-t="${esc(tg)}" onclick='pickTag(${JSON.stringify(tg)})'>${esc(tg)}</span>`).join('')}</div>
+    <div class="chips">${tagList().map((tg,i)=>`<span class="chip otag ${tg===outTag?'on':''}" data-t="${esc(tg)}" onclick="pickTagI(${i})">${esc(tg)}</span>`).join('')}</div>
     <div class="grid2"><input id="outAmt" type="number" inputmode="decimal" step="0.01" placeholder="${t('amount')}">
-    <select id="outPile">${S.piles.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+    <select id="outPile">${S.piles.map(p=>`<option value="${p.id}" ${outTag&&p.id===tagPile(outTag)?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
     <div class="grid2" style="margin-top:8px"><input id="outNote" placeholder="${t('whatfor')}"><input id="outDate" type="date" value="${logDay()}"></div>
     ${S.debt.name?`<label class="row" style="justify-content:flex-start;gap:10px;margin-top:10px"><input id="outDebt" type="checkbox" style="width:auto"> ${esc(t('debtpay',S.debt.name))}</label>`:''}
     <button class="btn" style="margin-top:8px" onclick="addOut()">${t('logit')}</button>
@@ -496,7 +518,7 @@ function viewToday(calc){
 }
 function dayChips(){ return `<div class="chips daychips">${DAYS().map((d,i)=>`<span class="chip ${i===planDow?'on':''}" onclick="planDow=${i};render()">${d}</span>`).join('')}</div>`; }
 function viewPlan(){
-  const now=new Date(), isToday=planDow===now.getDay(), list=planOf(planDow);
+  const now=new Date(), isToday=planDow===parseKey(todayKey()).getDay(), list=planOf(planDow);
   const done=isToday?(S.checks[todayKey()]||[]):[];
   if(editPlan) return `
   <div class="top"><h1>${t('editplan')}</h1><button class="btn small ghost" onclick="editPlan=false;render()">${t('done')}</button></div>${dayChips()}
@@ -544,6 +566,7 @@ function viewPicker(){
   ${[['gig','tGig','🚗'],['job','tJob','💼'],['student','tStudent','🎒'],['parent','tParent','👨‍👧']].map(([k,lbl,ic])=>`<button class="tplbtn" onclick="applyTpl('${k}')"><span>${ic}</span>${t(lbl)}</button>`).join('')}
   <button class="btn ghost" style="margin-top:6px" onclick="applyTpl('scratch')">${t('tScratch')}</button>
   <div class="hint" style="margin-top:10px">${t('pickHint')}</div>
+  <div class="card" style="margin-top:14px"><h2>${t('installT')}</h2><div class="hint" style="margin-top:0">${t('installTxt')}</div></div>
   <div class="credit">${t('credit')}</div>`;
 }
 function viewSetup(){
@@ -554,43 +577,53 @@ function viewSetup(){
   <div class="card"><h2>${t('language')}</h2>${langSwitch()}</div>
   <div class="card"><h2>${t('yname')}</h2><input value="${esc(S.name)}" placeholder="${t('firstname')}" onchange="S.name=this.value.trim();save()"></div>
   <div class="card"><h2>${t('sources')}</h2>
-    <input value="${esc(S.sources.join(', '))}" onchange="S.sources=this.value.split(',').map(x=>x.trim()).filter(Boolean);save();render()">
+    <input value="${esc(S.sources.join(', '))}" onchange="S.sources=this.value.split(',').map(x=>x.trim()).filter(Boolean);if(!S.sources.length)S.sources=['Other'];src=null;save()">
     <div class="hint">${t('commas')}</div></div>
   <div class="card"><h2>${t('piles')}</h2>
-    ${S.piles.map((p,i)=>`<div class="pilerow"><input value="${esc(p.name)}" onchange="S.piles[${i}].name=this.value.trim()||'—';save()"><input type="number" inputmode="decimal" value="${p.daily}" onchange="S.piles[${i}].daily=r2(+this.value||0);save();render()"><button class="iconbtn" onclick="if(S.piles.length>1){S.piles.splice(${i},1);save();render()}">×</button></div>`).join('')}
+    ${S.piles.map((p,i)=>`<div class="pilerow"><input value="${esc(p.name)}" onchange="S.piles[${i}].name=this.value.trim()||'—';save()"><input type="number" inputmode="decimal" min="0" value="${p.daily}" onchange="S.piles[${i}].daily=Math.max(0,r2(+this.value||0));save();updSum()"><button class="iconbtn" onclick="delPile(${i})">×</button></div>`).join('')}
     <button class="btn ghost" onclick="S.piles.splice(S.piles.length-1,0,{id:uid(),name:t('newpile'),daily:5});save();render()">${t('addpile')}</button>
-    <div class="hint">${t('pilesHint',$(sum),$(sum*7))}</div>
+    <div class="hint" id="sumHint">${t('pilesHint',$(sum),$(sum*7))}</div>
     <div class="set" style="margin-top:10px"><span>${t('extraFirst')}</span><input type="number" inputmode="numeric" value="${S.bonusFirst}" onchange="S.bonusFirst=Math.max(0,Math.min(100,+this.value||0));save()"></div></div>
-  <div class="card"><h2>${t('tagsT')}</h2><input value="${esc(tagList().join(', '))}" onchange="S.tags=this.value.split(',').map(x=>x.trim()).filter(Boolean);save();render()"><div class="hint">${t('tagsHint')}</div></div>
+  <div class="card"><h2>${t('tagsT')}</h2><input value="${esc(tagList().join(', '))}" onchange="S.tags=this.value.split(',').map(x=>x.trim()).filter(Boolean);if(!S.tags.length)S.tags=null;outTag=null;save()"><div class="hint">${t('tagsHint')}</div></div>
   <div class="card"><h2>${t('goalsSetup')}</h2>
-    ${S.goals.map((g,i)=>`<div class="pilerow"><input value="${esc(g.name)}" placeholder="${t('goalName')}" onchange="S.goals[${i}].name=this.value.trim()||'—';save()"><input type="number" inputmode="decimal" value="${g.target}" placeholder="${t('goalTarget')}" onchange="S.goals[${i}].target=r2(+this.value||0);save()"><button class="iconbtn" onclick="S.goals.splice(${i},1);save();render()">×</button></div>`).join('')}
+    ${S.goals.map((g,i)=>`<div class="pilerow"><input value="${esc(g.name)}" placeholder="${t('goalName')}" onchange="S.goals[${i}].name=this.value.trim()||'—';save()"><input type="number" inputmode="decimal" value="${g.target}" placeholder="${t('goalTarget')}" onchange="S.goals[${i}].target=r2(+this.value||0);save()"><button class="iconbtn" onclick="delGoal(${i})">×</button></div>`).join('')}
     <button class="btn ghost" onclick="S.goals.push({id:uid(),name:t('newgoal'),target:100,saved:0});save();render()">${t('addgoal')}</button></div>
   <div class="card"><h2>${t('owesome')}</h2>
     <div class="set"><span>${t('who')}</span><input value="${esc(S.debt.name)}" placeholder="${t('whoPh')}" onchange="S.debt.name=this.value.trim();save()"></div>
     <div class="set"><span>${t('howmuch')}</span><input type="number" inputmode="decimal" value="${S.debt.owed||''}" onchange="S.debt.owed=r2(+this.value||0);save()"></div></div>
   <div class="card"><h2>${t('dgoals')}</h2>
-    ${DAYS().map((d,i)=>`<div class="set"><span>${d}</span><input type="number" inputmode="decimal" value="${S.dayTargets[i]}" onchange="S.dayTargets[${i}]=+this.value||0;save()"></div>`).join('')}
+    ${DAYS().map((d,i)=>`<div class="set"><span>${d}</span><input type="number" inputmode="decimal" value="${S.dayTargets[i]}" onchange="S.dayTargets[${i}]=Math.max(0,+this.value||0);save()"></div>`).join('')}
     <div class="hint">${t('dgoalsHint')}</div></div>
   ${first?`<button class="btn" onclick="S.setupDone=true;save();tab='plan';editPlan=true;render();toast(t('setplan'))">${t('start')}</button>`:`
+  <div class="card"><h2>${t('shareT')}</h2><button class="btn" onclick="shareApp()">${t('shareBtn')}</button><div class="hint">${t('installTxt')}</div></div>
   <div class="card"><h2>${t('backup')}</h2><button class="btn ghost" onclick="exportData()">${t('savebk')}</button>
     <button class="btn ghost" style="margin-top:8px" onclick="document.getElementById('imp').click()">${t('restore')}</button>
     <input id="imp" type="file" accept="application/json" style="display:none" onchange="importData(this)"><div class="hint">${t('bkHint')}</div></div>
   <div class="card"><h2>${t('fresh')}</h2><button class="btn red" onclick="if(confirm(t('freshQ'))){S.startDate=todayKey();save();render()}">${t('freshBtn')}</button></div>`}
   <div class="credit">${t('credit')}</div>`;
 }
-function exportData(){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'})); a.download='gogo-backup-'+todayKey()+'.json'; a.click(); }
-function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.piles) throw 0; if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); }
+function exportData(){ S.lastBackup=todayKey(); save(); const name='gogo-backup-'+todayKey()+'.json', blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+  try{ const f=new File([blob],name,{type:'application/json'}); if(navigator.canShare&&navigator.canShare({files:[f]})){ navigator.share({files:[f],title:name}).catch(()=>{}); return; } }catch(e){}
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>a.remove(),500); }
+function importData(input){ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.piles) throw 0; if(confirm(t('replaceQ'))){ S=Object.assign(structuredClone(DEFAULTS),d); ['piles','sources','goals','goalLog','income','out','off'].forEach(k=>{ if(!Array.isArray(S[k])) S[k]=structuredClone(DEFAULTS[k]); }); if(!S.piles.length) S.piles=structuredClone(DEFAULTS.piles); if(!Array.isArray(S.dayTargets)||S.dayTargets.length!==7) S.dayTargets=DEFAULTS.dayTargets.slice(); if(!S.debt||typeof S.debt!=='object') S.debt={name:'',owed:0}; S.plan=S.plan||{}; S.checks=S.checks||{}; editing=null; outTag=null; src=null; save(); render(); } }catch(e){ alert(t('notbk')); } }; r.readAsText(f); }
 
+const KEEP=['inAmt','outAmt','outNote','outPile','outDebt','edAmt','edDate','edSrc','edTag','edPile','edNote'];
+function grab(){ const m={}; KEEP.forEach(id=>{ const e=document.getElementById(id); if(e) m[id]=e.type==='checkbox'?e.checked:e.value; }); document.querySelectorAll('[id^="g_"]').forEach(e=>m[e.id]=e.value); return m; }
+function restore(m){ for(const id in m){ const e=document.getElementById(id); if(!e) continue; if(e.type==='checkbox') e.checked=m[id]; else if(m[id]!=='') e.value=m[id]; } }
 function render(){
+  const keep=grab(), y=window.scrollY;
   const calc=computeAll();
   const views={today:viewToday,plan:viewPlan,week:viewWeek,history:viewLog,setup:viewSetup};
   document.documentElement.lang = S.lang;
   document.getElementById('app').innerHTML=views[tab](calc)+`<div class="build">${BUILD_ID}</div>`;
   const nav=document.getElementById('nav'); nav.style.display=S.setupDone?'flex':'none';
+  restore(keep); if(y) window.scrollTo(0,y);
   nav.innerHTML=[['today','today'],['plan','plan'],['week','week'],['history','log'],['setup','setup']]
-    .map(([id,l])=>`<button class="${tab===id?'on':''}" onclick="tab='${id}';editPlan=false;render();scrollTo(0,0)">${t(l)}</button>`).join('');
+    .map(([id,l])=>`<button class="${tab===id?'on':''}" onclick="if(tab!=='${id}'){tab='${id}';editPlan=false;editing=null;render();scrollTo(0,0)}">${t(l)}</button>`).join('');
 }
+planDow = parseKey(todayKey()).getDay();
 boot(); render();
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden) render(); });
 
 </script>
