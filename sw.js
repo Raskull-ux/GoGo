@@ -1,6 +1,6 @@
 // GoGo offline cache. Network first so updates always win; cache is only the fallback.
-const C='gogo-v4';
-const FILES=['./','index.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
+const C='gogo-v5';
+const FILES=['./','index.html','guide.html','manifest.json','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).catch(()=>{})); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim())); });
 self.addEventListener('fetch',e=>{
